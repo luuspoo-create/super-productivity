@@ -25,6 +25,7 @@ import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 import { SnackService } from '../../core/snack/snack.service';
 import { GlobalConfigService } from '../../features/config/global-config.service';
 import { KeyboardConfig, keyboardConfigOrEmpty } from '@sp/keyboard-config';
+import { RouterLink } from '@angular/router';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -65,6 +66,7 @@ const ACTION_ROW_REVEAL_PIN_MS = 400;
   styleUrls: ['./main-header.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     MatIconButton,
     MatIcon,
     MatTooltip,

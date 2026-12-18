@@ -1,15 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { WorkContextService } from '../../features/work-context/work-context.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { injectTaktView } from '../../features/takt/takt-view';
+import { TaktComponent } from '../../features/takt/takt.component';
 import { WorkViewComponent } from '../../features/work-view/work-view.component';
 
 @Component({
   selector: 'tag-task-page',
   templateUrl: './tag-task-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WorkViewComponent],
+  imports: [WorkViewComponent, TaktComponent],
 })
 export class TagTaskPageComponent {
+  readonly taktView = injectTaktView();
   private _workContextService = inject(WorkContextService);
 
   backlogTasks = toSignal(this._workContextService.backlogTasks$, { initialValue: [] });

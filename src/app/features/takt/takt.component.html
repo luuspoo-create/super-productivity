@@ -1,0 +1,233 @@
+<div class="sheet">
+  <header>
+    <strong>
+      <svg
+        viewBox="0 0 36 36"
+        width="32"
+        height="32"
+        aria-hidden="true"
+      >
+        <rect
+          width="36"
+          height="36"
+          rx="11"
+          fill="currentColor"
+        />
+        <path
+          d="m8 19 6 6 14-15M9 11h7"
+          fill="none"
+          stroke="var(--surface-2)"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      Takt
+    </strong>
+    <a
+      routerLink="/config"
+      [queryParams]="{ tab: syncTab }"
+      [attr.aria-label]="T.PS.TABS.SYNC_BACKUP | translate"
+      [title]="T.PS.TABS.SYNC_BACKUP | translate"
+      ><mat-icon>cloud_sync</mat-icon></a
+    >
+    <a
+      routerLink="/config"
+      [attr.aria-label]="T.MH.SETTINGS | translate"
+      [title]="T.MH.SETTINGS | translate"
+      ><mat-icon>settings</mat-icon></a
+    >
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ classic: 1 }"
+      [title]="T.G.MORE_ACTIONS | translate"
+    >
+      <mat-icon>dashboard</mat-icon> {{ T.G.MORE_ACTIONS | translate }}
+    </a>
+  </header>
+
+  <nav [attr.aria-label]="T.MH.TASKS | translate">
+    @for (item of tabs; track item.id) {
+      <button
+        type="button"
+        [attr.aria-pressed]="item === tab()"
+        (click)="tab.set(item); editId.set(null)"
+      >
+        <mat-icon>{{ item.icon }}</mat-icon>
+        {{ item.label | translate }}
+      </button>
+    }
+  </nav>
+
+  <section>
+    <div class="heading">
+      <div>
+        <time [attr.datetime]="today()">{{ dateTitle() }}</time>
+        <h1>{{ tab().label | translate }}</h1>
+      </div>
+      <svg
+        viewBox="0 0 170 78"
+        width="148"
+        aria-hidden="true"
+      >
+        <circle
+          cx="106"
+          cy="33"
+          r="23"
+          fill="var(--c-accent)"
+        />
+        <path
+          d="M4 66Q48 12 106 62L145 72H4Z"
+          fill="currentColor"
+          opacity=".2"
+        />
+        <path
+          d="M41 72Q98 62 127 47Q152 33 167 49V72Z"
+          fill="currentColor"
+          opacity=".45"
+        />
+        <path
+          d="M2 72Q43 40 116 72Z"
+          fill="currentColor"
+        />
+        <path
+          d="M23 15q5-1 8 4 2-6 7-7m5 14q4-1 6 3 2-5 6-5"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          fill="none"
+        />
+      </svg>
+    </div>
+    @if (tab().id !== 'done') {
+      <form
+        class="capture"
+        (submit)="$event.preventDefault(); add(title)"
+      >
+        <input
+          #title
+          maxlength="500"
+          required
+          autocomplete="off"
+          [attr.aria-label]="T.F.TASK.ADD_TASK_BAR.TOOLTIP_ADD_TASK | translate"
+          [placeholder]="
+            (T.F.TASK.ADD_TASK_BAR.TOOLTIP_ADD_TASK | translate) +
+            (tab().id === 'planned' ? ' · ' + (T.G.TOMORROW | translate) : '')
+          "
+        />
+        @if (tab().id !== 'inbox' && projects().length > 0) {
+          <select
+            #picker
+            [value]="project()"
+            (change)="project.set(picker.value)"
+            [attr.aria-label]="T.MH.PROJECTS | translate"
+          >
+            <option [value]="inbox">{{ T.G.INBOX_PROJECT_TITLE | translate }}</option>
+            @for (p of projects(); track p.id) {
+              <option [value]="p.id">{{ p.title }}</option>
+            }
+          </select>
+        }
+        <button
+          type="submit"
+          class="primary"
+          [attr.aria-label]="T.G.ADD | translate"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      </form>
+    }
+    <ul>
+      @for (task of visible(); track task.id) {
+        <li>
+          <div class="row">
+            <button
+              class="check"
+              [attr.aria-label]="
+                ((task.isDone ? T.F.TASK.CMP.MARK_UNDONE : T.F.TASK.CMP.MARK_DONE)
+                  | translate) +
+                ' ' +
+                task.title
+              "
+              (click)="toggle(task)"
+            >
+              <mat-icon>{{
+                task.isDone ? 'check_circle' : 'radio_button_unchecked'
+              }}</mat-icon>
+            </button>
+            <button
+              class="title"
+              [class.done]="task.isDone"
+              [attr.aria-expanded]="editId() === task.id"
+              (click)="editId.set(editId() === task.id ? null : task.id)"
+            >
+              {{ task.title }}
+              @if (task.notes) {
+                <mat-icon>notes</mat-icon>
+              }
+            </button>
+            @if (!task.isDone) {
+              <button
+                class="when"
+                (click)="schedule(task)"
+                [attr.aria-label]="
+                  (T.F.TASK.ADDITIONAL_INFO.SCHEDULE_TASK | translate) + ' ' + task.title
+                "
+              >
+                @if (task.dueDay !== today()) {
+                  <span>{{ dateLabel(task) }}</span>
+                }
+                <mat-icon>event</mat-icon>
+              </button>
+            }
+          </div>
+          @if (editId() === task.id) {
+            <form
+              class="editor"
+              (submit)="$event.preventDefault(); save(task, name.value, notes.value)"
+              (keydown.escape)="editId.set(null)"
+            >
+              <input
+                #name
+                required
+                [value]="task.title"
+                [attr.aria-label]="T.G.EDIT | translate"
+              />
+              <textarea
+                #notes
+                rows="3"
+                [value]="task.notes || ''"
+                [placeholder]="T.F.TASK.ADDITIONAL_INFO.NOTES | translate"
+                [attr.aria-label]="T.F.TASK.ADDITIONAL_INFO.NOTES | translate"
+              ></textarea>
+              <div>
+                <button
+                  class="delete"
+                  type="button"
+                  (click)="remove(task)"
+                  [attr.aria-label]="T.G.DELETE | translate"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  (click)="editId.set(null)"
+                >
+                  {{ T.G.CANCEL | translate }}
+                </button>
+                <button
+                  class="primary"
+                  type="submit"
+                >
+                  {{ T.G.SAVE | translate }}
+                </button>
+              </div>
+            </form>
+          }
+        </li>
+      } @empty {
+        <li class="empty">{{ T.F.PLANNER.NO_TASKS | translate }}</li>
+      }
+    </ul>
+  </section>
+</div>

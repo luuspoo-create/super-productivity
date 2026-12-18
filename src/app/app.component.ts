@@ -17,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { injectTaktView } from './features/takt/takt-view';
 import { ShortcutService } from './core-ui/shortcut/shortcut.service';
 import { GlobalConfigService } from './features/config/global-config.service';
 import { TaskWidgetSettingsService } from './features/config/task-widget-settings.service';
@@ -210,7 +211,10 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   private _hasShownLegacyFileBgSnack = false;
   readonly T = T;
   readonly TODAY_TAG_ID = TODAY_TAG.id;
-  readonly isShowMobileButtonNav = this.layoutService.isShowMobileBottomNav;
+  readonly taktView = injectTaktView();
+  readonly isShowMobileButtonNav = computed(
+    () => !this.taktView() && this.layoutService.isShowMobileBottomNav(),
+  );
   private readonly _taskMultiSelectService = inject(TaskMultiSelectService);
   readonly isMultiSelecting = this._taskMultiSelectService.isSelecting;
 

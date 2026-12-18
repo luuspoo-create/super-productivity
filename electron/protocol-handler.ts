@@ -234,7 +234,7 @@ export const initializeProtocolHandling = (
         ...launchArgsForProtocol,
       ]);
     }
-  } else {
+  } else if (appInstance.name !== 'Takt') {
     appInstance.setAsDefaultProtocolClient(PROTOCOL_NAME);
   }
 

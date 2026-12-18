@@ -1,0 +1,21 @@
+appId: app.takt.desktop
+productName: Takt
+extraMetadata:
+  name: takt
+  productName: Takt
+directories:
+  output: .tmp/takt
+files:
+  - electron/**/*
+  - '!electron/**/*.ts'
+  - '!electron/**/*.test.cjs'
+  - '!electron/**/*.js.map'
+  - .tmp/angular-dist/browser/**/*
+  - '!.tmp/angular-dist/browser/**/*.map'
+  - LICENSE
+  - NOTICE
+mac:
+  category: public.app-category.productivity
+  icon: .tmp/takt.icns
+  identity: null
+  target: dir

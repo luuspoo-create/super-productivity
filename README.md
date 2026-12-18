@@ -1,3 +1,22 @@
+# Takt
+
+Takt ist ein persönlicher Fork von [Super Productivity](https://github.com/super-productivity/super-productivity) mit einer vereinfachten Startansicht für Mac und Smartphone. Die Downloadlinks im Originaltext unten führen zur Originalversion.
+
+- **Heute** zeigt auch offene Aufgaben vergangener Tage. Im **Eingang** erfasst du Aufgaben ohne Datum. Unter **Geplant** landen neue Aufgaben zunächst morgen. Über das Kalendersymbol kannst du das Datum ändern.
+- Tippe auf einen Titel, um ihn und die Notizen zu bearbeiten. Unter **Erledigt** kannst du Aufgaben wieder öffnen.
+- **Weitere Aktionen** öffnet die vollständige Oberfläche. Über das Haus kommst du zurück. Die Wolke führt zu den Sync-Einstellungen. Die Daten bleiben lokal, bis du selbst einen Dienst verbindest.
+
+## Lokal bauen
+
+Nutze die Node-Version aus `.nvmrc` und installiere die Pakete mit `npm ci`. Starte die Entwicklung mit `npm run startFrontend`.
+
+- **Mac** · `./tools/build-takt-mac.sh` erzeugt unter `.tmp/takt/` ein lokal nutzbares App-Bundle ohne Apple-Notarisierung.
+- **Web und iPhone** · `npm run buildFrontend:prodWeb` erzeugt `dist/browser/`. Für die Installation als Web-App benötigt das iPhone eine über HTTPS erreichbare Instanz.
+
+Die MIT-Lizenz und die Urheberhinweise des Originalprojekts bleiben erhalten.
+
+---
+
 <a href="https://super-productivity.com/"><img alt="Banner" src="docs/screens/banner.png"/></a>
 
 <p align="center">

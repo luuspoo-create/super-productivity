@@ -1,6 +1,10 @@
-<work-view
-  [backlogTasks]="backlogTasks()"
-  [doneTasks]="doneTasks()"
-  [isShowBacklog]="false"
-  [undoneTasks]="undoneTasks()"
-></work-view>
+@if (taktView()) {
+  <takt-home />
+} @else {
+  <work-view
+    [backlogTasks]="backlogTasks()"
+    [doneTasks]="doneTasks()"
+    [isShowBacklog]="false"
+    [undoneTasks]="undoneTasks()"
+  ></work-view>
+}
