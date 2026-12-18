@@ -1,0 +1,1 @@
+import{Dh as c}from"./main-M7X7B4YK.js";var t=()=>typeof Notification<`u`;var r=()=>t()&&Notification.permission===`granted`;var n=async()=>{if(!t())return!1;if(Notification.permission===`granted`)return!0;try{return await Notification.requestPermission()===`granted`}catch(e){return c.err(`Requesting notification permission failed`,e),!1}};export{r as n,t as r,n as t};

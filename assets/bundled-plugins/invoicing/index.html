@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoicing</title>
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <style>
+      td .grow {
+        width: 100%;
+      }
+      #print-root {
+        display: none;
+      }
+      @page {
+        margin: 16mm;
+      }
+      @media print {
+        #app {
+          display: none;
+        }
+        #print-root {
+          display: block;
+        }
+        html,
+        body {
+          background: #fff;
+        }
+      }
+      /* The invoice prints black on white whatever the app theme: pin the
+         theme tokens the UI kit colours text and borders with. */
+      .inv {
+        --text-color: #000;
+        --text-color-most-intense: #000;
+        --text-color-muted: #555;
+        --divider-color: #ddd;
+        color: var(--text-color);
+        font-size: 10pt;
+        line-height: 1.45;
+      }
+      .inv h1 {
+        margin: 0;
+        font-size: 24pt;
+      }
+      .inv h2 {
+        margin: 0 0 var(--s-half);
+        font-size: inherit;
+        color: var(--text-color-muted);
+      }
+      .inv-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--s2) var(--s4);
+        margin-bottom: var(--s4);
+      }
+      .inv p {
+        margin: 0;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .inv-address::first-line {
+        font-weight: var(--font-weight-semibold);
+      }
+      .inv th,
+      .inv td {
+        padding: var(--s-half) var(--s);
+        vertical-align: top;
+        font-size: inherit;
+      }
+      .inv :is(th, td):first-child {
+        padding-inline-start: 0;
+      }
+      .inv :is(th, td):last-child {
+        padding-inline-end: 0;
+      }
+      .inv-meta {
+        width: auto;
+      }
+      .inv-meta :is(th, td) {
+        padding-block: 0;
+        border: 0;
+      }
+      .inv-meta th {
+        font-weight: normal;
+      }
+      /* Chrome drops collapsed borders on the header it repeats on later pages. */
+      .inv-lines {
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      .inv-lines thead th {
+        border-bottom: 1px solid var(--text-color);
+      }
+      .inv-lines td:first-child {
+        width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .inv-lines tr {
+        break-inside: avoid;
+      }
+      .inv .num {
+        text-align: end;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .inv-sum td {
+        border: 0;
+        text-align: end;
+      }
+      .inv-sum tr:first-child td {
+        padding-top: var(--s);
+      }
+      .inv-total td {
+        border-top: 1px solid var(--text-color);
+        font-weight: var(--font-weight-semibold);
+        font-size: 12pt;
+      }
+      .inv .inv-note {
+        margin-top: var(--s4);
+        break-inside: avoid;
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      id="app"
+      class="page stack"
+    ></main>
+    <div id="print-root"></div>
+    <script>
+"use strict";(()=>{var s=(t,e={},n=[])=>{let r=document.createElement(t),{text:o,...a}=e;return Object.assign(r,a),o!==void 0&&(r.textContent=o),r.append(...n),r},p=(t,e,n)=>(e.id||(e.id=`f-${Math.random().toString(36).slice(2)}`),s("div",{className:"field"},[s("label",{htmlFor:e.id,text:t}),e,...n?[s("p",{className:"field-hint",text:n})]:[]])),v=(t,e="0.01")=>s("input",{type:"number",min:"0",step:e,value:String(t)});var K={TITLE:"Invoices",LOADING:"Loading\u2026",LIST:{EMPTY:"No invoices yet.",PRINT:"Print / PDF",CSV:"CSV",DELETE:"Delete",CONFIRM_DELETE:"Delete invoice {{number}}? Its hours count as unbilled again."},NEW:{TITLE:"New invoice",PROJECT:"Project",NO_PROJECTS:"Create a project first. Each project is billed separately.",FROM:"From",TO:"To",RATE:"Hourly rate",LANGUAGE:"Invoice language",CLIENT:"Bill to",CLIENT_HINT:"Client name and address. Remembered for this project.",INCLUDE:"Include",NO_HOURS:"No unbilled time on this project in this period.",NUMBER:"Invoice number",ISSUE_DATE:"Invoice date",ISSUE:"Issue and print",BLOCK:{PERIOD:"Choose From and To dates; From must come first.",LINES:"Tick at least one line with hours.",RATE:"Enter an hourly rate.",NUMBER:"Enter an invoice number.",NUMBER_USED:"This invoice number is already used.",DATE:"Enter the invoice date."}},SETTINGS:{TITLE:"Your details",SELLER:"Your name, address and tax ID",PAYMENT_NOTE:"Payment details",PAYMENT_NOTE_HINT:"Bank details or payment terms, printed at the bottom.",CURRENCY:"Currency code",TAX:"Tax / VAT %",PAYMENT_DAYS:"Days until due",ROUNDING:"Round each line up to",ROUNDING_NONE:"No rounding",ROUNDING_MIN:"{{min}} minutes",PREFIX:"Invoice number prefix",SAVE:"Save",SAVED:"Saved."},INVOICE:{DESCRIPTION:"Description",HOURS:"Hours",TOTAL:"Total"},ERROR:{GENERIC:"Something went wrong: {{error}}"}};var W=(t,e="")=>{let n={};for(let[r,o]of Object.entries(t)){let a=e?`${e}.${r}`:r;typeof o=="string"?n[a]=o:o&&typeof o=="object"&&Object.assign(n,W(o,a))}return n},y=W(K),O={...y},Y=async t=>{O={...y},await Promise.all(Object.keys(y).map(async e=>{try{let n=await Promise.resolve(t.translate(e));n&&n!==e&&(O[e]=n)}catch{}}))},c=(t,e={})=>{let n=O[t]||y[t]||t;for(let[r,o]of Object.entries(e))n=n.split(`{{${r}}}`).join(String(o));return n};var N=t=>Math.round(t.hours*t.rate*100),E=(t,e)=>{let n=t.reduce((o,a)=>o+N(a),0),r=Math.round(n*e/100);return{subtotalCents:n,taxCents:r,totalCents:n+r}};var Lt=t=>{let e=String(t),n=/^[=+\-@\t\r]/.test(e)?`'${e}`:e;return/[",\n\r]/.test(n)?`"${n.replace(/"/g,'""')}"`:n},z=t=>{let e=["Invoice","Date","Description","Hours","Rate","Amount","Currency"],n=t.lines.map(r=>[t.number,t.issueDate,r.title,r.hours.toFixed(2),r.rate.toFixed(2),(N(r)/100).toFixed(2),t.currency]);return[e,...n].map(r=>r.map(Lt).join(",")).join(`
+`)+`
+`};var g=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),A=(t,e)=>t.trim()?`<p class="${e}" dir="auto">${g(t.trim())}</p>`:"",P=(t,e)=>`<tr><th scope="row">${g(t)}</th><td>${g(e)}</td></tr>`,M=(t,e,n="")=>`<tr class="${n}"><td colspan="3">${g(t)}</td><td class="num">${g(e)}</td></tr>`,wt=(t,e)=>t.lines.map(n=>`<tr><td dir="auto">${g(n.title)}</td><td class="num">${g(e.hours(n.hours))}</td><td class="num">${g(e.money(Math.round(n.rate*100)))}</td><td class="num">${g(e.money(N(n)))}</td></tr>`).join(""),Rt=(t,e)=>{let{labels:n,money:r}=e,o=E(t.lines,t.taxRatePct);return(t.taxRatePct>0?M(n.subtotal,r(o.subtotalCents))+M(`${n.tax} ${e.percent(t.taxRatePct)}`,r(o.taxCents)):"")+M(n.total,r(o.totalCents),"inv-total")},kt=(t,e)=>t.client.trim()?`<div><h2>${g(e)}</h2>${A(t.client,"inv-address")}</div>`:"<div></div>",J=(t,e)=>{let n=t.client.trim().split(`
+`)[0].trim();return[`${e.invoice} ${t.number}`,n].filter(Boolean).join(" - ")},Ot=["ar","fa"],q=(t,e)=>{let{labels:n,date:r}=e,o=(i,u="")=>`<th scope="col" class="${u}">${g(i)}</th>`,a=Ot.includes(e.lang)?"rtl":"ltr";return`<article class="inv" lang="${g(e.lang)}" dir="${a}">
+  <header class="inv-head">
+    <h1>${g(n.invoice)}</h1>
+    ${A(t.seller,"inv-address")}
+  </header>
+  <div class="inv-head">
+    ${kt(t,n.billTo)}
+    <table class="inv-meta">
+      ${P(n.number,t.number)}
+      ${P(n.issueDate,r(t.issueDate))}
+      ${P(n.dueDate,r(t.dueDate))}
+      ${P(n.period,`${r(t.periodFrom)} \u2013 ${r(t.periodTo)}`)}
+    </table>
+  </div>
+  <table class="inv-lines">
+    <thead><tr>${o(n.description)}${o(n.hours,"num")}${o(n.rate,"num")}${o(n.amount,"num")}</tr></thead>
+    <tbody>${wt(t,e)}</tbody>
+    <tbody class="inv-sum">${Rt(t,e)}</tbody>
+  </table>
+  ${A(t.paymentNote,"inv-note")}
+</article>`};var Mt=["invoice","number","issueDate","dueDate","period","billTo","description","hours","rate","amount","subtotal","tax","total"],l=(t,e)=>{let n=e.split("|"),r={};return Mt.forEach((o,a)=>r[o]=n[a]),{name:t,labels:r}},X="Factur\u0103|Num\u0103r factur\u0103|Data facturii|Data scaden\u021Bei|Perioad\u0103|Facturat c\u0103tre|Descriere|Ore|Tarif|Sum\u0103|Subtotal|TVA|Total",b={ar:l("\u0627\u0644\u0639\u0631\u0628\u064A\u0629","\u0641\u0627\u062A\u0648\u0631\u0629|\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629|\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629|\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0633\u062A\u062D\u0642\u0627\u0642|\u0627\u0644\u0641\u062A\u0631\u0629|\u0641\u0627\u062A\u0648\u0631\u0629 \u0625\u0644\u0649|\u0627\u0644\u0648\u0635\u0641|\u0627\u0644\u0633\u0627\u0639\u0627\u062A|\u0627\u0644\u0633\u0639\u0631|\u0627\u0644\u0645\u0628\u0644\u063A|\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0641\u0631\u0639\u064A|\u0627\u0644\u0636\u0631\u064A\u0628\u0629|\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A"),cs:l("\u010Ce\u0161tina","Faktura|\u010C\xEDslo faktury|Datum vystaven\xED|Datum splatnosti|Obdob\xED|Odb\u011Bratel|Popis|Hodiny|Sazba|\u010C\xE1stka|Mezisou\u010Det|DPH|Celkem"),de:l("Deutsch","Rechnung|Rechnungsnummer|Rechnungsdatum|F\xE4llig am|Leistungszeitraum|Rechnung an|Beschreibung|Stunden|Stundensatz|Betrag|Zwischensumme|USt.|Gesamt"),en:l("English","Invoice|Invoice number|Invoice date|Due date|Period|Bill to|Description|Hours|Rate|Amount|Subtotal|Tax|Total"),es:l("Espa\xF1ol","Factura|N\xFAmero de factura|Fecha de factura|Fecha de vencimiento|Per\xEDodo|Facturar a|Descripci\xF3n|Horas|Tarifa|Importe|Subtotal|IVA|Total"),fa:l("\u0641\u0627\u0631\u0633\u06CC","\u0641\u0627\u06A9\u062A\u0648\u0631|\u0634\u0645\u0627\u0631\u0647 \u0641\u0627\u06A9\u062A\u0648\u0631|\u062A\u0627\u0631\u06CC\u062E \u0641\u0627\u06A9\u062A\u0648\u0631|\u0633\u0631\u0631\u0633\u06CC\u062F|\u062F\u0648\u0631\u0647|\u0635\u0648\u0631\u062A\u062D\u0633\u0627\u0628 \u0628\u0647|\u0634\u0631\u062D|\u0633\u0627\u0639\u062A|\u0646\u0631\u062E|\u0645\u0628\u0644\u063A|\u062C\u0645\u0639 \u062C\u0632\u0621|\u0645\u0627\u0644\u06CC\u0627\u062A|\u062C\u0645\u0639 \u06A9\u0644"),fi:l("Suomi","Lasku|Laskun numero|Laskun p\xE4iv\xE4m\xE4\xE4r\xE4|Er\xE4p\xE4iv\xE4|Ajanjakso|Laskutettava|Kuvaus|Tunnit|Tuntihinta|Summa|V\xE4lisumma|ALV|Yhteens\xE4"),fr:l("Fran\xE7ais","Facture|Num\xE9ro de facture|Date de facture|Date d'\xE9ch\xE9ance|P\xE9riode|Factur\xE9 \xE0|Description|Heures|Taux|Montant|Sous-total|TVA|Total"),hr:l("Hrvatski","Ra\u010Dun|Broj ra\u010Duna|Datum ra\u010Duna|Datum dospije\u0107a|Razdoblje|Kupac|Opis|Sati|Satnica|Iznos|Me\u0111uzbroj|PDV|Ukupno"),id:l("Bahasa Indonesia","Faktur|Nomor faktur|Tanggal faktur|Jatuh tempo|Periode|Ditagihkan kepada|Deskripsi|Jam|Tarif|Jumlah|Subtotal|Pajak|Total"),it:l("Italiano","Fattura|Numero fattura|Data fattura|Data di scadenza|Periodo|Intestata a|Descrizione|Ore|Tariffa|Importo|Subtotale|IVA|Totale"),ja:l("\u65E5\u672C\u8A9E","\u8ACB\u6C42\u66F8|\u8ACB\u6C42\u66F8\u756A\u53F7|\u8ACB\u6C42\u65E5|\u652F\u6255\u671F\u9650|\u5BFE\u8C61\u671F\u9593|\u8ACB\u6C42\u5148|\u5185\u5BB9|\u6642\u9593|\u5358\u4FA1|\u91D1\u984D|\u5C0F\u8A08|\u6D88\u8CBB\u7A0E|\u5408\u8A08"),ko:l("\uD55C\uAD6D\uC5B4","\uCCAD\uAD6C\uC11C|\uCCAD\uAD6C\uC11C \uBC88\uD638|\uCCAD\uAD6C\uC77C|\uC9C0\uAE09 \uAE30\uD55C|\uAE30\uAC04|\uCCAD\uAD6C \uB300\uC0C1|\uB0B4\uC5ED|\uC2DC\uAC04|\uB2E8\uAC00|\uAE08\uC561|\uC18C\uACC4|\uBD80\uAC00\uC138|\uD569\uACC4"),nb:l("Norsk bokm\xE5l","Faktura|Fakturanummer|Fakturadato|Forfallsdato|Periode|Faktureres til|Beskrivelse|Timer|Timepris|Bel\xF8p|Delsum|MVA|Totalt"),nl:l("Nederlands","Factuur|Factuurnummer|Factuurdatum|Vervaldatum|Periode|Factuur aan|Omschrijving|Uren|Tarief|Bedrag|Subtotaal|Btw|Totaal"),pl:l("Polski","Faktura|Numer faktury|Data wystawienia|Termin p\u0142atno\u015Bci|Okres|Nabywca|Opis|Godziny|Stawka|Kwota|Suma cz\u0119\u015Bciowa|VAT|Razem"),pt:l("Portugu\xEAs","Fatura|N\xFAmero da fatura|Data da fatura|Data de vencimento|Per\xEDodo|Faturar a|Descri\xE7\xE3o|Horas|Pre\xE7o/hora|Montante|Subtotal|IVA|Total"),"pt-br":l("Portugu\xEAs (Brasil)","Fatura|N\xFAmero da fatura|Data de emiss\xE3o|Vencimento|Per\xEDodo|Faturado para|Descri\xE7\xE3o|Horas|Valor/hora|Valor|Subtotal|Imposto|Total"),ro:l("Rom\xE2n\u0103",X),"ro-md":l("Rom\xE2n\u0103 (Moldova)",X),ru:l("\u0420\u0443\u0441\u0441\u043A\u0438\u0439","\u0421\u0447\u0451\u0442|\u041D\u043E\u043C\u0435\u0440 \u0441\u0447\u0451\u0442\u0430|\u0414\u0430\u0442\u0430 \u0441\u0447\u0451\u0442\u0430|\u0421\u0440\u043E\u043A \u043E\u043F\u043B\u0430\u0442\u044B|\u041F\u0435\u0440\u0438\u043E\u0434|\u041F\u043B\u0430\u0442\u0435\u043B\u044C\u0449\u0438\u043A|\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435|\u0427\u0430\u0441\u044B|\u0421\u0442\u0430\u0432\u043A\u0430|\u0421\u0443\u043C\u043C\u0430|\u041F\u0440\u043E\u043C\u0435\u0436\u0443\u0442\u043E\u0447\u043D\u044B\u0439 \u0438\u0442\u043E\u0433|\u041D\u0414\u0421|\u0418\u0442\u043E\u0433\u043E"),sk:l("Sloven\u010Dina","Fakt\xFAra|\u010C\xEDslo fakt\xFAry|D\xE1tum vystavenia|D\xE1tum splatnosti|Obdobie|Odberate\u013E|Popis|Hodiny|Sadzba|Suma|Medzis\xFA\u010Det|DPH|Spolu"),sv:l("Svenska","Faktura|Fakturanummer|Fakturadatum|F\xF6rfallodatum|Period|Faktureras till|Beskrivning|Timmar|Timpris|Belopp|Delsumma|Moms|Totalt"),tr:l("T\xFCrk\xE7e","Fatura|Fatura numaras\u0131|Fatura tarihi|Son \xF6deme tarihi|D\xF6nem|Fatura edilen|A\xE7\u0131klama|Saat|Saat \xFCcreti|Tutar|Ara toplam|KDV|Toplam"),uk:l("\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430","\u0420\u0430\u0445\u0443\u043D\u043E\u043A|\u041D\u043E\u043C\u0435\u0440 \u0440\u0430\u0445\u0443\u043D\u043A\u0443|\u0414\u0430\u0442\u0430 \u0440\u0430\u0445\u0443\u043D\u043A\u0443|\u0422\u0435\u0440\u043C\u0456\u043D \u043E\u043F\u043B\u0430\u0442\u0438|\u041F\u0435\u0440\u0456\u043E\u0434|\u041F\u043B\u0430\u0442\u043D\u0438\u043A|\u041E\u043F\u0438\u0441|\u0413\u043E\u0434\u0438\u043D\u0438|\u0421\u0442\u0430\u0432\u043A\u0430|\u0421\u0443\u043C\u0430|\u041F\u0440\u043E\u043C\u0456\u0436\u043D\u0438\u0439 \u043F\u0456\u0434\u0441\u0443\u043C\u043E\u043A|\u041F\u0414\u0412|\u0420\u0430\u0437\u043E\u043C"),vi:l("Ti\u1EBFng Vi\u1EC7t","H\xF3a \u0111\u01A1n|S\u1ED1 h\xF3a \u0111\u01A1n|Ng\xE0y h\xF3a \u0111\u01A1n|Ng\xE0y \u0111\u1EBFn h\u1EA1n|K\u1EF3|G\u1EEDi \u0111\u1EBFn|M\xF4 t\u1EA3|S\u1ED1 gi\u1EDD|\u0110\u01A1n gi\xE1|Th\xE0nh ti\u1EC1n|T\u1EA1m t\xEDnh|Thu\u1EBF|T\u1ED5ng c\u1ED9ng"),zh:l("\u7B80\u4F53\u4E2D\u6587","\u8D26\u5355|\u8D26\u5355\u7F16\u53F7|\u8D26\u5355\u65E5\u671F|\u5230\u671F\u65E5|\u670D\u52A1\u671F\u95F4|\u4ED8\u6B3E\u65B9|\u63CF\u8FF0|\u5DE5\u65F6|\u5355\u4EF7|\u91D1\u989D|\u5C0F\u8BA1|\u7A0E|\u5408\u8BA1"),"zh-tw":l("\u7E41\u9AD4\u4E2D\u6587","\u8ACB\u6B3E\u55AE|\u8ACB\u6B3E\u55AE\u865F\u78BC|\u958B\u7ACB\u65E5\u671F|\u4ED8\u6B3E\u671F\u9650|\u670D\u52D9\u671F\u9593|\u4ED8\u6B3E\u65B9|\u8AAA\u660E|\u5DE5\u6642|\u55AE\u50F9|\u91D1\u984D|\u5C0F\u8A08|\u7A05|\u5408\u8A08")},D=t=>{let e=(t??"").toLowerCase();if(b[e])return e;let n=e.split("-")[0];return b[n]?n:"en"},Z=t=>b[D(t)].labels;var At=t=>{let[e,n,r]=t.split("-").map(Number);return new Date(e,n-1,r)},C=t=>Math.round((Number(t)||0)*100)/100,S=(t,e)=>{let n;try{let i=new Intl.NumberFormat(t,{style:"currency",currency:e});n=u=>i.format(u/100)}catch{n=i=>`${(i/100).toFixed(2)} ${e}`}let r=new Intl.DateTimeFormat(t,{dateStyle:"medium"}),o=new Intl.NumberFormat(t,{minimumFractionDigits:2,maximumFractionDigits:2}),a=new Intl.NumberFormat(t,{style:"percent",maximumFractionDigits:4});return{money:n,date:i=>i?r.format(At(i)):"",hours:i=>o.format(i),percent:i=>a.format(i/100),lang:D(t),labels:Z(t)}};var F={seller:"",paymentNote:"",currency:"EUR",taxRatePct:0,paymentDays:14,roundingMin:0,numberPrefix:"",projects:{}},Q=t=>!!t&&typeof t=="object"&&!Array.isArray(t),tt=t=>{if(!t)return{...F};let e=JSON.parse(t);if(!Q(e))return{...F};let n={...F,...e};return{...n,projects:Q(n.projects)?n.projects:{}}};var et="settings",$="invoice_",T=()=>PluginAPI,j=new Set,H=async(t,e)=>{j.add(t);try{await PluginAPI.persistDataSynced(e,t)}catch(n){throw j.delete(t),n}},Ct=async t=>{let e=new Set(await PluginAPI.listSyncedDataKeys(t));for(let n of j)n.startsWith(t)&&e.add(n);return[...e]},nt=async()=>tt(await PluginAPI.loadSyncedData(et)),x=t=>H(et,JSON.stringify(t)),rt=async()=>{let t=await Ct($);return(await Promise.all(t.map(n=>PluginAPI.loadSyncedData(n)))).filter(n=>!!n).map(n=>JSON.parse(n)).sort((n,r)=>r.seq-n.seq)},ot=t=>H($+t.id,JSON.stringify(t)),st=t=>H($+t,""),at=async()=>{let[t,e]=await Promise.all([PluginAPI.getTasks(),PluginAPI.getArchivedTasks()]);return[...t,...e]},it=async()=>PluginAPI.getAllProjects(),Ft=1e4,ct=t=>new Promise((e,n)=>{let r=`inv-${Date.now()}-${Math.random().toString(36).slice(2)}`,o=u=>{let{type:m,messageId:d}=u.data??{};u.source!==window.parent||d!==r||m!=="PLUGIN_MESSAGE_RESPONSE"&&m!=="PLUGIN_MESSAGE_ERROR"||(i(),m==="PLUGIN_MESSAGE_RESPONSE"?e(u.data.result):n(new Error(u.data.error||"The plugin did not answer.")))},a=window.setTimeout(()=>{i(),n(new Error("The plugin did not answer."))},Ft),i=()=>{window.clearTimeout(a),window.removeEventListener("message",o)};window.addEventListener("message",o),window.parent.postMessage({type:"PLUGIN_MESSAGE",messageId:r,message:t},"*")});var f=t=>{let e=t instanceof Error?t.message:String(t);T().showSnack({msg:c("ERROR.GENERIC",{error:e}),type:"ERROR"})};var jt=(t,e)=>{let n=[document];try{window.top&&window.top!==window&&n.push(window.top.document)}catch(o){console.warn("Invoicing: cannot set the PDF file name",o)}let r=n.map(o=>o.title);n.forEach(o=>o.title=t);try{e()}finally{n.forEach((o,a)=>o.title=r[a])}},B=(t,e)=>{let n=document.getElementById("print-root"),r=S(t.language??e,t.currency);n.innerHTML=q(t,r),jt(J(t,r.labels),()=>window.print())},$t=t=>ct({type:"download",filename:`invoice-${t.number.replace(/[^\w.-]+/g,"_")}.csv`,data:"\uFEFF"+z(t)}),Ht=(t,e,n)=>{let r=S(e,t.currency),o=r.money(E(t.lines,t.taxRatePct).totalCents),a=t.client.split(`
+`)[0],i=async()=>{if(window.confirm(c("LIST.CONFIRM_DELETE",{number:t.number})))try{await st(t.id),n()}catch(I){f(I)}},u=`inv-${t.id}`,m=I=>{let R=s("button",I);return R.setAttribute("aria-describedby",u),R},d=s("li",{className:"list-item"},[s("span",{id:u,className:"grow",text:[t.number,r.date(t.issueDate),a,o].filter(Boolean).join(" \xB7 ")}),m({text:c("LIST.PRINT"),onclick:()=>B(t,e)}),m({text:c("LIST.CSV"),onclick:()=>$t(t).catch(f)}),m({className:"btn-text btn-danger",text:c("LIST.DELETE"),onclick:i})]);return d.dataset.invoiceId=t.id,d},ut=(t,e,n)=>t.length?s("ul",{className:"list"},t.map(r=>Ht(r,e,n))):s("p",{className:"text-muted",text:c("LIST.EMPTY")});var lt=t=>String(t).padStart(2,"0"),h=t=>`${t.getFullYear()}-${lt(t.getMonth()+1)}-${lt(t.getDate())}`,mt=t=>({from:h(new Date(t.getFullYear(),t.getMonth()-1,1)),to:h(new Date(t.getFullYear(),t.getMonth(),0))}),dt=(t,e)=>{let[n,r,o]=t.split("-").map(Number);return h(new Date(n,r-1,o+e))};var Bt=36e5,pt=t=>{let e={};for(let n of t)for(let[r,o]of Object.entries(n.billedMs)){let a=e[r]??(e[r]={});for(let[i,u]of Object.entries(o))a[i]=(a[i]??0)+u}return e},Gt=(t,e)=>{let n=e*6e4,r=n>0?Math.ceil(t/n)*n:t;return Math.round(r/Bt*100)/100},Ut=(t,e,n)=>{let r={};for(let[o,a]of Object.entries(t.timeSpentOnDay??{})){if(o<e.from||o>e.to)continue;let i=a-(n[t.id]?.[o]??0);i>0&&(r[o]=i)}return r},gt=(t,e)=>t.filter(n=>!n.parentId&&n.projectId===e.projectId).map(n=>{let r=Ut(n,e.period,e.billed),o=Object.keys(r).sort(),a=o.reduce((i,u)=>i+r[u],0);return{taskId:n.id,title:n.title,hours:Gt(a,e.roundingMin),rate:e.rate,firstDay:o[0]??"",openMs:r}}).filter(n=>n.hours>0).sort((n,r)=>n.firstDay.localeCompare(r.firstDay)),It=t=>Object.fromEntries(t.map(e=>[e.taskId,{...e.openMs}]));var G=t=>t.reduce((e,n)=>Math.max(e,n.seq),0)+1,ft=(t,e)=>`${t}${String(e).padStart(3,"0")}`;var _t=t=>{let e=t.invoices[0]?.projectId;return t.projects.some(n=>n.id===e)?e:t.projects[0].id},U=(t,e)=>{let n=t.settings.projects[e];return{rate:n?.rate??0,client:n?.client??"",language:D(n?.language??t.locale)}},L=(t,e)=>gt(t.tasks,{projectId:e.projectId,period:{from:e.from,to:e.to},billed:pt(t.invoices),rate:e.rate,roundingMin:t.settings.roundingMin}).map(n=>({...n,include:!0,autoHours:n.hours})),Vt=(t,e)=>{let n=_t(t),r={projectId:n,...mt(e),...U(t,n),number:null,issueDate:h(e)};return{...r,lines:L(t,r)}},Tt=(t,e,n)=>{if(!e||!t.projects.some(a=>a.id===e.projectId))return Vt(t,n);let r=new Map(e.lines.map(a=>[a.taskId,a])),o=L(t,e).map(a=>{let i=r.get(a.taskId);if(!i)return a;let u=i.hours!==i.autoHours?i.hours:a.hours;return{...a,include:i.include,title:i.title,hours:u}});return{...e,lines:o}},_=t=>ft(t.settings.numberPrefix,G(t.invoices)),vt=(t,e)=>(e.number??_(t)).trim(),Et=(t,e)=>{if(!e.from||!e.to||e.from>e.to)return"NEW.BLOCK.PERIOD";if(!e.lines.some(r=>r.include&&r.hours>0))return"NEW.BLOCK.LINES";if(!(e.rate>0))return"NEW.BLOCK.RATE";let n=vt(t,e);return n?t.invoices.some(r=>r.number===n)?"NEW.BLOCK.NUMBER_USED":e.issueDate?null:"NEW.BLOCK.DATE":"NEW.BLOCK.NUMBER"},Nt=({input:t,draft:e,id:n})=>{let r=e.lines.filter(a=>a.include),{settings:o}=t;return{id:n,seq:G(t.invoices),number:vt(t,e),projectId:e.projectId,issueDate:e.issueDate,dueDate:dt(e.issueDate,o.paymentDays),periodFrom:e.from,periodTo:e.to,seller:o.seller,client:e.client,paymentNote:o.paymentNote,currency:o.currency,taxRatePct:o.taxRatePct,lines:r.filter(a=>a.hours>0).map(({title:a,hours:i})=>({title:a.trim(),hours:i,rate:e.rate})),billedMs:It(r),language:e.language}};var V,Kt=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`,Wt=async(t,e,n)=>{try{let r={...t.settings.projects,[n.projectId]:{rate:n.rate,client:n.client,language:n.language}};await x({...t.settings,projects:r}),B(e,t.locale)}catch(r){f(r)}},Yt=async({data:t,draft:e,onIssued:n})=>{let r=Nt({input:t,draft:e,id:Kt()});try{await ot(r)}catch(o){return f(o),!1}return V=void 0,await Wt(t,r,e),n(r.id),!0},zt=(t,e)=>{let n=s("input",{type:"checkbox",checked:t.include}),r=s("input",{value:t.title,className:"grow"}),o=v(t.hours);return n.setAttribute("aria-label",`${c("NEW.INCLUDE")}: ${t.title}`),r.setAttribute("aria-label",c("INVOICE.DESCRIPTION")),o.setAttribute("aria-label",`${c("INVOICE.HOURS")}: ${t.title}`),n.onchange=()=>(t.include=n.checked,e()),r.oninput=()=>(t.title=r.value,e()),o.oninput=()=>(t.hours=C(o.value),e()),s("tr",{},[s("td",{},[n]),s("td",{},[r]),s("td",{},[o])])},Jt=(t,e)=>t.lines.length?s("table",{},[s("thead",{},[s("tr",{},[s("th",{text:c("NEW.INCLUDE")}),s("th",{text:c("INVOICE.DESCRIPTION")}),s("th",{text:c("INVOICE.HOURS")})])]),s("tbody",{},t.lines.map(n=>zt(n,e)))]):s("p",{className:"callout",text:c("NEW.NO_HOURS")}),qt=(t,e,n)=>{let r=s("select",{},t.projects.map(d=>s("option",{value:d.id,text:d.title,selected:d.id===e.projectId}))),o=s("input",{type:"date",value:e.from}),a=s("input",{type:"date",value:e.to}),i=v(e.rate),u=s("textarea",{rows:3,value:e.client}),m=s("select",{},Object.entries(b).map(([d,{name:I}])=>s("option",{value:d,text:I,selected:d===e.language})));return r.onchange=()=>{Object.assign(e,{projectId:r.value,...U(t,r.value)}),i.value=String(e.rate),u.value=e.client,m.value=e.language,n.redraft()},o.onchange=()=>(e.from=o.value,n.redraft()),a.onchange=()=>(e.to=a.value,n.redraft()),i.oninput=()=>(e.rate=C(i.value),n.update()),u.oninput=()=>e.client=u.value,m.onchange=()=>e.language=m.value,[s("div",{className:"row"},[p(c("NEW.PROJECT"),r),p(c("NEW.FROM"),o),p(c("NEW.TO"),a)]),s("div",{className:"row"},[p(c("NEW.RATE"),i),p(c("NEW.LANGUAGE"),m)]),p(c("NEW.CLIENT"),u,c("NEW.CLIENT_HINT"))]},Xt=(t,e,n)=>{let r=s("input",{value:e.number??_(t)}),o=s("input",{type:"date",value:e.issueDate}),a=s("p",{id:"issue-hint",className:"field-hint"}),i=s("button",{className:"btn-primary",text:c("NEW.ISSUE")});i.setAttribute("aria-describedby",a.id),a.setAttribute("aria-live","polite");let u=!1,m=()=>{let d=Et(t,e);i.disabled=u||!!d;let I=e.lines.length||d==="NEW.BLOCK.PERIOD";a.textContent=d&&I?c(d):""};return r.oninput=()=>(e.number=r.value,m()),o.oninput=()=>(e.issueDate=o.value,m()),i.onclick=async()=>{u=!0,m(),u=await Yt({data:t,draft:e,onIssued:n}),u||(m(),i.focus())},{update:m,nodes:[s("div",{className:"row"},[p(c("NEW.NUMBER"),r),p(c("NEW.ISSUE_DATE"),o)]),s("div",{className:"actions"},[a,i])]}},bt=(t,e)=>{let n=s("section",{className:"stack"});if(!t.projects.length)return n.append(s("p",{className:"text-muted",text:c("NEW.NO_PROJECTS")})),n;let r=V=Tt(t,V,new Date),o=S(t.locale,t.settings.currency),a=s("p",{className:"text-primary"}),i=s("div"),u=Xt(t,r,e),m=()=>{let yt=r.lines.filter(k=>k.include).map(k=>({...k,rate:r.rate})),Pt=E(yt,t.settings.taxRatePct);a.textContent=`${c("INVOICE.TOTAL")}: ${o.money(Pt.totalCents)}`,u.update()},d=()=>(i.replaceChildren(Jt(r,m)),m()),I=()=>(r.lines=L(t,r),d());return n.append(...qt(t,r,{redraft:I,update:m}),i,a,...u.nodes),d(),n};var Zt=[0,6,15,30],Qt=t=>s("select",{},Zt.map(e=>s("option",{value:String(e),selected:e===t,text:e?c("SETTINGS.ROUNDING_MIN",{min:e}):c("SETTINGS.ROUNDING_NONE")}))),Dt=(t,e)=>{let n=s("textarea",{rows:4,value:t.seller}),r=s("textarea",{rows:3,value:t.paymentNote}),o=s("input",{value:t.currency,maxLength:3,size:4}),a=v(t.taxRatePct),i=v(t.paymentDays,"1"),u=Qt(t.roundingMin),m=s("input",{value:t.numberPrefix}),d=async()=>{try{await x({...t,seller:n.value,paymentNote:r.value,currency:o.value.trim().toUpperCase()||"EUR",taxRatePct:Number(a.value)||0,paymentDays:Number(i.value)||0,roundingMin:Number(u.value)||0,numberPrefix:m.value})}catch(I){f(I);return}T().showSnack({msg:c("SETTINGS.SAVED"),type:"SUCCESS"}),e()};return s("details",{open:!t.seller.trim()},[s("summary",{text:c("SETTINGS.TITLE")}),s("div",{className:"stack"},[p(c("SETTINGS.SELLER"),n),p(c("SETTINGS.PAYMENT_NOTE"),r,c("SETTINGS.PAYMENT_NOTE_HINT")),s("div",{className:"row"},[p(c("SETTINGS.CURRENCY"),o),p(c("SETTINGS.TAX"),a),p(c("SETTINGS.PAYMENT_DAYS"),i)]),s("div",{className:"row"},[p(c("SETTINGS.ROUNDING"),u),p(c("SETTINGS.PREFIX"),m)]),s("div",{className:"actions"},[s("button",{className:"btn-primary",text:c("SETTINGS.SAVE"),onclick:d})])])])};var w=()=>document.getElementById("app"),St=t=>{let e=t instanceof Error?t.message:String(t);w().replaceChildren(s("p",{className:"callout callout--danger",role:"alert",text:c("ERROR.GENERIC",{error:e})}))},ht=async t=>{let[e,n,r,o,a]=await Promise.all([nt(),rt(),it(),at(),Promise.resolve(T().getCurrentLanguage())]),i=u=>{ht(u).catch(St)};w().replaceChildren(s("h1",{text:c("TITLE"),tabIndex:-1}),ut(n,a,()=>i("h1")),s("h2",{text:c("NEW.TITLE")}),bt({settings:e,invoices:n,projects:r,tasks:o,locale:a},u=>i(`[data-invoice-id="${u}"] button`)),Dt(e,()=>i("summary"))),t&&w().querySelector(t)?.focus()},te=async()=>{w().replaceChildren(s("p",{role:"status",text:c("LOADING")})),await Y(T()),await ht()};te().catch(St);})();
+
+</script>
+  </body>
+</html>

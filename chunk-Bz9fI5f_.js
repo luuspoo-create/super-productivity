@@ -1,0 +1,1 @@
+import{Sm as tQ}from"./main-M7X7B4YK.js";var m=t=>tQ(t);export{m as t};

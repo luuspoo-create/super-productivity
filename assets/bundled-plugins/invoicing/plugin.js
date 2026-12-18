@@ -1,0 +1,1 @@
+"use strict";(()=>{var a=n=>{let e=n;return e?.type==="download"&&typeof e.filename=="string"&&typeof e.data=="string"};plugin.onMessage?.(async n=>a(n)?(await plugin.downloadFile(n.filename,n.data),{ok:!0}):{error:"Unknown message type"});})();

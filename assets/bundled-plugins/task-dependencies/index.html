@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Task Dependencies</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 12px 16px;
+        font-size: 14px;
+      }
+      body.detail {
+        padding: 4px 8px;
+      }
+      h3 {
+        font-size: 13px;
+        margin: 12px 0 4px;
+        color: var(--text-color-less-intense);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .muted {
+        color: var(--text-color-muted);
+        margin: 4px 0;
+      }
+      /* The host UI kit sizes controls for forms (40px, centred, full width);
+         task links and Gantt rows must stay compact and left-aligned. */
+      button.link,
+      button.remove,
+      .row-label {
+        min-height: 0;
+        justify-content: flex-start;
+        background: none;
+        border: 0;
+        padding: 2px 4px;
+        border-radius: 4px;
+        min-width: 0;
+        color: inherit;
+      }
+      button.link:hover,
+      .row-label:hover,
+      button.link:focus-visible,
+      .row-label:focus-visible {
+        background: var(--select-hover-bg);
+      }
+      .done {
+        color: var(--text-color-muted);
+        text-decoration: line-through;
+      }
+      button.remove {
+        color: var(--text-color-muted);
+      }
+      form.add {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      form.add label {
+        flex-basis: 100%;
+        margin: 0;
+      }
+      form.add select {
+        flex: 1 1 160px;
+        width: auto;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .toolbar label {
+        margin: 0;
+      }
+      .toolbar select {
+        width: auto;
+      }
+      .gantt {
+        display: flex;
+        border: 1px solid var(--divider-color);
+        border-radius: 4px;
+      }
+      .labels {
+        flex: 0 0 260px;
+        border-right: 1px solid var(--divider-color);
+        min-width: 0;
+      }
+      .row-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        height: 30px;
+        padding: 0 8px;
+        box-sizing: border-box;
+      }
+      .row-label .title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row-label.sub .title::before {
+        content: '↳ ';
+        color: var(--text-color-muted);
+      }
+      .badge {
+        flex: none;
+        font-size: 11px;
+        color: var(--color-warning);
+        text-decoration: none;
+      }
+      .badge.late {
+        color: var(--color-danger);
+      }
+      .timeline {
+        overflow-x: auto;
+        flex: 1;
+      }
+      .timeline svg {
+        max-width: none;
+        display: block;
+      }
+      svg text {
+        fill: var(--text-color-muted);
+        font-size: 11px;
+      }
+      svg text.day {
+        text-anchor: middle;
+      }
+      svg text.month {
+        font-weight: bold;
+        fill: var(--text-color-less-intense);
+      }
+      .weekend {
+        fill: var(--text-color);
+        opacity: 0.04;
+      }
+      .today {
+        stroke: var(--c-accent);
+        stroke-width: 2;
+      }
+      .bar {
+        fill: var(--c-primary);
+      }
+      .bar.projected {
+        fill-opacity: 0.35;
+        stroke: var(--c-primary);
+        stroke-dasharray: 3 2;
+      }
+      .bar.late {
+        stroke: var(--color-danger);
+        stroke-width: 2;
+      }
+      .deadline {
+        fill: var(--text-color-less-intense);
+        stroke: var(--text-color-less-intense);
+        stroke-width: 1.5;
+      }
+      .deadline.late {
+        fill: var(--color-danger);
+        stroke: var(--color-danger);
+      }
+      .bar.done {
+        fill: var(--text-color-muted);
+        opacity: 0.5;
+      }
+      .arrow {
+        fill: none;
+        stroke: var(--text-color-less-intense);
+        stroke-width: 1.5;
+      }
+      .arrow.conflict {
+        stroke: var(--color-danger);
+      }
+      #arrow path {
+        fill: var(--text-color-less-intense);
+      }
+      #arrow-conflict path {
+        fill: var(--color-danger);
+      }
+      .unscheduled {
+        margin-top: 16px;
+        max-width: 520px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>"use strict";(()=>{var S="deps:";var C=e=>`${S}${e}`,H=e=>e.startsWith(S)&&e.length>S.length?e.slice(S.length):null,K=e=>JSON.stringify({v:1,blockedBy:[...new Set(e)]}),M=e=>{if(!e)return[];try{let t=JSON.parse(e);if(typeof t!="object"||t===null)return[];let n=t.blockedBy;return Array.isArray(n)?[...new Set(n.filter(s=>typeof s=="string"&&!!s))]:[]}catch{return[]}},N=(e,t)=>Object.keys(e).filter(n=>e[n].includes(t)),R=(e,t,n)=>{if(t===n)return!0;let s=new Set,r=[n];for(;r.length;){let a=r.pop();if(a===t)return!0;s.has(a)||(s.add(a),r.push(...e[a]??[]))}return!1},$=(e,t,n)=>{let s=new Set(t[n]??[]);return e.filter(r=>!r.isDone&&r.id!==n&&!s.has(r.id)&&!R(t,n,r.id))},U=(e,t,n)=>{let s=new Map(e.map(r=>[r.id,r]));return(t[n]??[]).filter(r=>{let a=s.get(r);return!!a&&!a.isDone})};var F=(e,t,n,s)=>{let r=new Map;for(let o of e){let i=o.projectId??"";r.set(i,[...r.get(i)??[],o])}let a=o=>t.get(o)??s;return[...r.entries()].sort(([o],[i])=>o===(n??"")?-1:i===(n??"")?1:a(o).localeCompare(a(i))).map(([o,i])=>({label:a(o),tasks:i}))};var A=async(e,t=[])=>{let n=await e.listSyncedDataKeys(S),s=[...new Set([...n,...t.map(C)])],r=await Promise.all(s.map(async o=>{let i=H(o);return i?[i,M(await e.loadSyncedData(o))]:null})),a={};for(let o of r)o&&o[1].length&&(a[o[0]]=o[1]);return a},V=(e,t,n)=>e.persistDataSynced(K(n),C(t)),Y=async(e,t,n)=>{let s=await A(e,[t,n]),r=s[t]??[];return r.includes(n)?"exists":R(s,t,n)?"cycle":(await V(e,t,[...r,n]),"added")},W=async(e,t,n)=>{let s=M(await e.loadSyncedData(C(t)));s.includes(n)&&await V(e,t,s.filter(r=>r!==n))};var re="http://www.w3.org/2000/svg",q=(e,t)=>{for(let[n,s]of Object.entries(t))s===void 0||s===!1||(typeof s=="function"?e.addEventListener(n.replace(/^on/,"").toLowerCase(),s):e.setAttribute(n,s===!0?"":String(s)))},X=(e,t)=>{for(let n of t)n==null||n===!1||e.append(typeof n=="string"?document.createTextNode(n):n)},c=(e,t={},...n)=>{let s=document.createElement(e);return q(s,t),X(s,n),s},m=(e,t={},...n)=>{let s=document.createElementNS(re,e);return q(s,t),X(s,n),s},I=(e,t)=>e.replace(/\{\{\s*(\w+)\s*\}\}/g,(n,s)=>String(t[s]??"")),J=new WeakMap,G=(e,t,n)=>J.get(e)===t?!1:(J.set(e,t),e.replaceChildren(...n().filter(Boolean)),!0);var z=(e,t,n)=>c("button",{type:"button",class:`link${t.isDone?" done":""}`,title:n["BLOCK.OPEN_TASK"],onclick:()=>{e.selectTask(t.id)}},`${t.isDone?"\u2713":"\u25CB"} ${t.title}`),Z=(e,t)=>e.length?c("ul",{},...e):c("p",{class:"muted"},t),oe=(e,t,n)=>{let s=c("select",{id:"add-blocker"},c("option",{value:""},t["DIALOG.CHOOSE"]),...e.map(r=>c("optgroup",{label:r.label},...r.tasks.map(a=>c("option",{value:a.id},a.title)))));return c("form",{class:"add",onsubmit:r=>{r.preventDefault(),s.value&&n(s.value)}},c("label",{for:"add-blocker"},t["DIALOG.ADD"]),s,c("button",{type:"submit"},t["BLOCK.ADD_BUTTON"]))},x=async(e,t,n,s)=>{let[r,a,o]=await Promise.all([e.getTasks(),e.getAllProjects(),A(e,[n])]),i=r.find(d=>d.id===n);if(!i){G(t,"",()=>[]);return}let l=new Map(r.map(d=>[d.id,d])),p=()=>x(e,t,n,s),g=d=>{d.then(p).catch(D=>{e.log.err("task-dependencies: detail block update failed",D),e.showSnack({msg:s["SNACK.ERROR"],type:"ERROR"})})},b=(o[n]??[]).map(d=>{let D=l.get(d);return c("li",{},D?z(e,D,s):c("span",{class:"muted"},s["BLOCK.MISSING_TASK"]),c("button",{type:"button",class:"remove","aria-label":s["BLOCK.REMOVE"],title:s["BLOCK.REMOVE"],onclick:()=>g(W(e,n,d))},"\xD7"))}),u=N(o,n).map(d=>l.get(d)).filter(d=>!!d).map(d=>c("li",{},z(e,d,s))),y=F($(r,o,n),new Map(a.map(d=>[d.id,d.title])),i.projectId,s.NO_PROJECT),L=i.isDone?[]:[oe(y,s,d=>g(Y(e,n,d).then(D=>{D==="cycle"&&e.showSnack({msg:s["SNACK.CYCLE"],type:"WARNING"})})))],P=d=>d&&[d.id,d.title,d.isDone],w=JSON.stringify({isDone:i.isDone,blockers:(o[n]??[]).map(d=>[d,P(l.get(d))]),blocking:N(o,n).map(d=>P(l.get(d))),candidates:y.map(d=>[d.label,d.tasks.map(D=>[D.id,D.title])])});G(t,w,()=>[c("h3",{},s["DIALOG.CURRENT"]),Z(b,s["DIALOG.NONE"]),c("h3",{},s["BLOCK.BLOCKS"]),Z(u,s["DIALOG.NONE"]),...L])};var B=1440*60*1e3,ae=480*60*1e3,ie=14,v=e=>{let[t,n,s]=e.split("-").map(Number);return Math.round(Date.UTC(t,n-1,s)/B)},O=e=>{let t=new Date(e);return Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/B)},_=e=>new Date(e*B),le=e=>e.dueWithTime?O(e.dueWithTime):e.dueDay?v(e.dueDay):e.isDone&&e.doneOn?O(e.doneOn):null,Q=(e,t)=>{if(e.isDone&&e.doneOn)return Math.max(t,O(e.doneOn));let n=Math.max(1,Math.ceil((e.timeEstimate||0)/ae));return t+n-1},ce=e=>e.deadlineWithTime?O(e.deadlineWithTime):e.deadlineDay?v(e.deadlineDay):null,de=(e,t,n)=>{let s=new Map(e.map(l=>[l.id,l])),r=new Set(Object.entries(t).flatMap(([l,p])=>[l,...p])),a=new Map,o=new Set,i=l=>{if(a.has(l.id))return a.get(l.id);let p=le(l);if(p!==null){let u={startDay:p,endDay:Q(l,p),isProjected:!1};return a.set(l.id,u),u}if(l.isDone||!r.has(l.id)||o.has(l.id))return null;o.add(l.id);let g=n;for(let u of(t[l.id]??[]).map(y=>s.get(y))){let y=u&&!u.isDone?i(u):null;y&&(g=Math.max(g,y.endDay+1))}o.delete(l.id);let b={startDay:g,endDay:Q(l,g),isProjected:!0};return a.set(l.id,b),b};return e.forEach(i),a},ue=(e,t,n)=>{let s=ce(e),r=t?.endDay??null,a=Math.max(r??n.todayDay,n.todayDay);return{id:e.id,title:e.title,isDone:e.isDone,isSubTask:!!e.parentId,startDay:t?.startDay??null,endDay:r,isProjected:t?.isProjected??!1,deadlineDay:s,isLate:!e.isDone&&s!==null&&a>s,openBlockerCount:n.openBlockerCount}},pe=(e,t)=>{let n=new Map(e.map(r=>[r.id,r])),s=[];for(let r of e)for(let a of t[r.id]??[]){let o=n.get(a);o&&s.push({fromId:o.id,toId:r.id,isConflict:!o.isDone&&r.startDay<=o.endDay})}return s},ee=e=>{let{tasks:t,allTasks:n,deps:s}=e,r=v(e.todayStr),a=de(n,s,r),o=t.map(u=>ue(u,a.get(u.id),{openBlockerCount:U(n,s,u.id).length,todayDay:r})),i=o.filter(u=>u.startDay!==null).sort((u,y)=>u.startDay-y.startDay||u.endDay-y.endDay),l=i.map(u=>u.startDay),p=i.flatMap(u=>u.deadlineDay===null?[u.endDay]:[u.endDay,u.deadlineDay]),g=Math.min(r,...l,...p)-1,b=Math.max(r,g+ie-1,...p)+1;return{rows:i,unscheduled:o.filter(u=>u.startDay===null),startDay:g,endDay:b,todayDay:r,edges:pe(i,s)}};var T=28,E=30,h=40,j="",ge=()=>{let e=new Date,t=n=>String(n).padStart(2,"0");return`${e.getFullYear()}-${t(e.getMonth()+1)}-${t(e.getDate())}`},ne=(e,t,n)=>c("button",{type:"button",class:`row-label${t.isDone?" done":""}${t.isSubTask?" sub":""}`,title:n["BLOCK.OPEN_TASK"],onclick:()=>{e.selectTask(t.id)}},c("span",{class:"title"},t.title),t.openBlockerCount?c("span",{class:"badge"},I(n["GANTT.BLOCKED_BY_COUNT"],{count:t.openBlockerCount})):null,t.isLate?c("span",{class:"badge late",title:n["GANTT.LATE"]},n["GANTT.LATE_BADGE"]):null),me=(e,t)=>{let n=new Intl.DateTimeFormat(t,{timeZone:"UTC",day:"numeric"}),s=new Intl.DateTimeFormat(t,{timeZone:"UTC",month:"short"}),r=[];for(let o=e.startDay;o<=e.endDay;o++){let i=(o-e.startDay)*T,l=_(o),p=l.getUTCDay();(p===0||p===6)&&r.push(m("rect",{x:i,y:0,width:T,height:"100%",class:"weekend"})),(o===e.startDay||l.getUTCDate()===1)&&r.push(m("text",{x:i+4,y:14,class:"month"},s.format(l))),r.push(m("text",{x:i+T/2,y:32,class:"day"},n.format(l)))}let a=(e.todayDay-e.startDay)*T+T/2;return r.push(m("line",{x1:a,x2:a,y1:h-4,y2:"100%",class:"today"})),r},ye=(e,t,n)=>[e.title,e.isProjected?t["GANTT.PROJECTED"]:"",e.deadlineDay===null?"":I(t["GANTT.DEADLINE"],{date:n.format(_(e.deadlineDay))}),e.isLate?t["GANTT.LATE"]:""].filter(Boolean).join(" \xB7 "),De=(e,t,n,s)=>m("rect",{x:(t.startDay-e.startDay)*T+3,y:h+n*E+7,width:(t.endDay-t.startDay+1)*T-6,height:E-14,rx:4,class:["bar",t.isDone&&"done",t.isProjected&&"projected",t.isLate&&"late"].filter(Boolean).join(" ")},m("title",{},s)),Te=(e,t,n,s)=>{let r=(t.deadlineDay-e.startDay+1)*T-1,a=h+n*E;return m("path",{d:`M${r},${a+4} V${a+E-4} M${r},${a+4} h-6 l3,3 l-3,3 h6`,class:`deadline${t.isLate?" late":""}`},m("title",{},s))},fe=(e,t,n,s)=>{let r=e.rows[t],a=e.rows[n],o=(r.endDay-e.startDay+1)*T-3,i=(a.startDay-e.startDay)*T+3,l=h+t*E+E/2,p=h+n*E+E/2,g=p+(l<p?-E/2:E/2),b=i-o>=12?`M${o},${l} H${o+6} V${p} H${i}`:`M${o},${l} H${o+6} V${g} H${i-8} V${p} H${i}`;return m("path",{d:b,class:`arrow${s?" conflict":""}`,"marker-end":`url(#${s?"arrow-conflict":"arrow"})`})},te=e=>m("marker",{id:e,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},m("path",{d:"M0,0 L10,5 L0,10 z"})),be=(e,t,n)=>{let s=new Intl.DateTimeFormat(t,{timeZone:"UTC",day:"numeric",month:"short"}),r=new Map(e.rows.map((a,o)=>[a.id,o]));return m("svg",{width:(e.endDay-e.startDay+1)*T,height:h+e.rows.length*E,"aria-hidden":"true"},m("defs",{},te("arrow"),te("arrow-conflict")),...me(e,t),...e.rows.flatMap((a,o)=>{let i=ye(a,n,s),l=a.deadlineDay===null?[]:[Te(e,a,o,i)];return[De(e,a,o,i),...l]}),...e.edges.map(a=>fe(e,r.get(a.fromId),r.get(a.toId),a.isConflict)))},Ee=(e,t,n,s)=>{let r=c("select",{id:"project",onchange:o=>s({...t,projectId:o.target.value})},c("option",{value:j,selected:t.projectId===j},n["GANTT.ALL_PROJECTS"]),...e.map(o=>c("option",{value:o.id,selected:o.id===t.projectId},o.title))),a=c("input",{type:"checkbox",id:"show-done",checked:t.showDone,onchange:o=>s({...t,showDone:o.target.checked})});return c("div",{class:"toolbar"},c("label",{for:"project"},n["GANTT.PROJECT"]),r,c("label",{},a,` ${n["GANTT.SHOW_DONE"]}`))},he=(e,t,n)=>t.length?[c("section",{class:"unscheduled"},c("h3",{},n["GANTT.UNSCHEDULED"]),c("p",{class:"muted"},n["GANTT.UNSCHEDULED_HINT"]),...t.map(s=>ne(e,s,n)))]:[],ke=(e,t)=>e.filter(n=>(t.projectId===j||n.projectId===t.projectId)&&(t.showDone||!n.isDone)),se=async(e,t,n,s,r)=>{let[a,o,i,l]=await Promise.all([e.getTasks(),e.getAllProjects(),A(e),e.getDayContext?.()]),p=o.filter(k=>!k.isArchived),g=ee({tasks:ke(a,n),allTasks:a,deps:i,todayStr:l?.todayStr??ge()}),b=e.cfg.lang?.code??"en",u=!g.rows.length&&!g.unscheduled.length,y=JSON.stringify({m:g,state:n,lang:b,projects:p.map(k=>[k.id,k.title])}),L=!t.hasChildNodes(),P=t.querySelector(".timeline")?.scrollLeft??0,w=t.contains(document.activeElement)?document.activeElement?.id:"";if(!G(t,y,()=>[Ee(p,n,s,r),u?c("p",{class:"muted"},s["GANTT.EMPTY"]):c("div",{class:"gantt"},c("div",{class:"labels",style:`padding-top:${h}px`},...g.rows.map(k=>ne(e,k,s))),c("div",{class:"timeline"},be(g,b,s))),...he(e,g.unscheduled,s)]))return;let D=t.querySelector(".timeline");D&&(D.scrollLeft=L?Math.max(0,(g.todayDay-g.startDay-2)*T):P),w&&document.getElementById(w)?.focus()};var f=PluginAPI,Se=["BLOCK.ADD_BUTTON","BLOCK.BLOCKS","BLOCK.MISSING_TASK","BLOCK.OPEN_TASK","BLOCK.REMOVE","DIALOG.ADD","DIALOG.CHOOSE","DIALOG.CURRENT","DIALOG.NONE","GANTT.ALL_PROJECTS","GANTT.BLOCKED_BY_COUNT","GANTT.DEADLINE","GANTT.EMPTY","GANTT.LATE","GANTT.LATE_BADGE","GANTT.PROJECT","GANTT.PROJECTED","GANTT.SHOW_DONE","GANTT.UNSCHEDULED","GANTT.UNSCHEDULED_HINT","NO_PROJECT","SNACK.CYCLE","SNACK.ERROR"],Ae=async()=>Object.fromEntries(await Promise.all(Se.map(async e=>[e,await f.translate(e)]))),Ge=e=>{let t=!1;return()=>{t||(t=!0,requestAnimationFrame(()=>{t=!1,e().catch(n=>f.log.err("task-dependencies: render failed",n))}))}},Pe=async()=>{let e=await f.getActiveWorkContext();return{projectId:e?.type==="PROJECT"?e.id:"",showDone:!1}},we=async()=>{let e=document.getElementById("app"),t=await Ae(),n=f.cfg.taskDetail,s;if(n)document.body.classList.add("detail"),s=()=>x(f,e,n.taskId,t);else{let a=await Pe();s=()=>se(f,e,a,t,o=>{a=o,s().catch(i=>f.log.err("task-dependencies: render failed",i))})}let r=Ge(s);f.registerHook(f.Hooks.DATA_CHANGED,r),f.registerHook(f.Hooks.PERSISTED_DATA_CHANGED,r),await s()};we().catch(e=>f.log.err("task-dependencies: init failed",e));})();
+</script>
+  </body>
+</html>

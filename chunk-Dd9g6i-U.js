@@ -1,0 +1,1 @@
+import{n as X}from"./chunk-Co1C4_jd.js";import"./chunk-Bz9fI5f_.js";import{t as y}from"./chunk-BYOhkF0u.js";import{Ao as t,Ct as E$1,St as A,rm as p,si as l}from"./main-M7X7B4YK.js";var E=n=>{let _={logger:t,platformInfo:E$1,webFetch:A,nativeHttp:l,credentialStore:new y(p.WebDAV)};return new X(_,n)};export{E as createWebdavProvider};

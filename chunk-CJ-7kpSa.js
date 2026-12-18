@@ -1,0 +1,1 @@
+import{t as H}from"./chunk-Co1C4_jd.js";import"./chunk-Bz9fI5f_.js";import{t as y}from"./chunk-BYOhkF0u.js";import{Ao as t,Ct as E,St as A,rm as p,si as l}from"./main-M7X7B4YK.js";var u=P=>{let c={logger:t,platformInfo:E,webFetch:A,nativeHttp:l,credentialStore:new y(p.Nextcloud)};return new H(c,P)};export{H as NextcloudProvider,u as createNextcloudProvider};
